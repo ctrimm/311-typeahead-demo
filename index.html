@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>311 Typeahead — live demo</title>
+<meta name="description" content="A small, open typeahead model for 311 services. It runs entirely in your browser: no keystroke leaves your device.">
+<style>
+  :root{--ink:#1a1a2e;--grey:#5b6472;--line:#d7dce3;--blue:#0072B2;--green:#009E73;--bg:#f7f8fa;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  main{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+  h1{font-size:2rem;margin:0 0 .35rem;letter-spacing:-.02em}
+  .lede{color:var(--grey);margin:0 0 1.75rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.25rem;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .cities{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+  .cities button{font:inherit;font-weight:600;padding:.5rem 1rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+  .cities button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  label{display:block;font-weight:600;margin-bottom:.4rem}
+  input[type="text"]{width:100%;font:inherit;font-size:1.15rem;padding:.8rem .9rem;border:1.5px solid var(--line);border-radius:10px}
+  input[type="text"]:focus{outline:3px solid rgba(0,114,178,.35);border-color:var(--blue)}
+  .meta{display:flex;justify-content:space-between;color:var(--grey);font-size:.85rem;margin:.45rem 0 0}
+  .examples{margin:.9rem 0 0;color:var(--grey);font-size:.92rem}
+  .examples button{font:inherit;font-size:.92rem;background:none;border:none;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
+  h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--grey);margin:1.4rem 0 .6rem}
+  .row{display:grid;grid-template-columns:1fr 140px 3.2rem;gap:.7rem;align-items:center;padding:.45rem 0;border-top:1px solid #eef1f4}
+  .row:first-of-type{border-top:none}
+  .svc{font-weight:600}
+  .aspect{color:var(--grey);font-size:.85rem;font-weight:400}
+  .bar{height:10px;background:#e8edf2;border-radius:5px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--blue);border-radius:5px;transition:width .12s ease}
+  .row.top .bar>i{background:var(--green)}
+  .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--grey)}
+  .chips{display:flex;gap:.45rem;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:.3rem .75rem;font-size:.92rem;background:#fff}
+  .chip b{font-variant-numeric:tabular-nums}
+  .hint{color:var(--grey);margin:.4rem 0 0}
+  footer{margin-top:2rem;color:var(--grey);font-size:.92rem}
+  footer a{color:var(--blue)}
+  .privacy{font-weight:600;color:var(--green)}
+  @media (max-width:560px){.row{grid-template-columns:1fr 80px 3rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>311 Typeahead</h1>
+  <p class="lede">Start typing a city service request. A small open model suggests the official
+  service type before you finish — <span class="privacy">entirely in your browser. No keystroke leaves this device.</span></p>
+
+  <div class="card">
+    <div class="cities" role="group" aria-label="City">
+      <button id="city-bloomington" aria-pressed="false">Bloomington, IN</button>
+      <button id="city-louisville" aria-pressed="true">Louisville, KY</button>
+    </div>
+    <label for="q">What do you need help with?</label>
+    <input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="e.g. trash not picked up" aria-describedby="status">
+    <p class="meta"><span id="status" role="status">Loading model…</span><span id="count"></span></p>
+    <p class="examples">Try:
+      <button data-ex="pothole near my house">pothole near my house</button> ·
+      <button data-ex="trash not picked up">trash not picked up</button> ·
+      <button data-ex="street light out on our block">street light out on our block</button> ·
+      <button data-ex="dog barking all night">dog barking all night</button> ·
+      <button data-ex="water leaking from a pipe">water leaking from a pipe</button>
+    </p>
+
+    <div id="aspect-block" hidden>
+      <h2>Likely topic <span style="text-transform:none;letter-spacing:0">(shown while your text is short — topics are easier to call early than exact services)</span></h2>
+      <div class="chips" id="aspects"></div>
+    </div>
+
+    <h2>Suggested services</h2>
+    <div id="results" aria-live="polite"><p class="hint">Suggestions appear as you type.</p></div>
+  </div>
+
+  <footer>
+    <p><strong>How to read this:</strong> scores are the model's relative confidence across that
+    city's services, not a guarantee. On a private held-out test set of 77,890 typed prefixes
+    (synthetic truncations of held-out descriptions), this exact exported model put the correct
+    service first 39.7% of the time and in the top 5 63.1% of the time. Short prefixes are
+    genuinely ambiguous — at 3–4 characters even a perfect model caps out near 30%.</p>
+    <p>Trained on Bloomington + Louisville open 311 records (English only; many descriptions are
+    staff/call-taker written, not resident-typed). The city must be known — that's what the
+    picker is for. Your city can train the same model on its own logs:
+    see <a href="TRAINING.md">TRAINING.md</a>.</p>
+    <p>Model: <a href="https://huggingface.co/CDT5058/311-typeahead">huggingface.co/CDT5058/311-typeahead</a> ·
+    Code &amp; docs: <a href="https://github.com/ctrimm/311-typeahead-demo">github.com/ctrimm/311-typeahead-demo</a> ·
+    Please cite — see CITATION.cff.</p>
+  </footer>
+</main>
+<script type="module">
+import { loadModel, predict, predictAspects } from "./typeahead.js";
+
+const $ = id => document.getElementById(id);
+const pretty = a => a.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+let model = null, city = "louisville";
+
+function render() {
+  const text = $("q").value;
+  $("count").textContent = text.length ? text.length + " characters" : "";
+  if (!model) return;
+  if (text.trim().length < 3) {
+    $("results").innerHTML = '<p class="hint">Keep typing — suggestions start at 3 characters.</p>';
+    $("aspect-block").hidden = true;
+    return;
+  }
+  const t0 = performance.now();
+  const top = predict(model, text, city, 5);
+  const ms = performance.now() - t0;
+  $("results").innerHTML = top.map((r, i) => `
+    <div class="row${i === 0 ? " top" : ""}">
+      <div><span class="svc">${r.service}</span> <span class="aspect">${pretty(r.aspect)}</span></div>
+      <div class="bar"><i style="width:${Math.max(1.5, r.prob * 100).toFixed(1)}%"></i></div>
+      <div class="pct">${(r.prob * 100).toFixed(0)}%</div>
+    </div>`).join("");
+  const showAspects = text.length < 13;
+  $("aspect-block").hidden = !showAspects;
+  if (showAspects) {
+    $("aspects").innerHTML = predictAspects(model, text, city, 4)
+      .map(a => `<span class="chip">${pretty(a.aspect)} <b>${(a.prob * 100).toFixed(0)}%</b></span>`).join("");
+  }
+  $("status").textContent = "Model ready · " + ms.toFixed(1) + " ms for that keystroke · runs locally";
+}
+
+for (const c of ["bloomington", "louisville"]) {
+  $("city-" + c).addEventListener("click", () => {
+    city = c;
+    for (const o of ["bloomington", "louisville"])
+      $("city-" + o).setAttribute("aria-pressed", String(o === c));
+    render(); $("q").focus();
+  });
+}
+document.querySelectorAll("[data-ex]").forEach(b =>
+  b.addEventListener("click", () => { $("q").value = b.dataset.ex; render(); $("q").focus(); }));
+$("q").addEventListener("input", render);
+
+fetch("model.json")
+  .then(r => { if (!r.ok) throw new Error("model.json HTTP " + r.status); return r.json(); })
+  .then(m => {
+    model = loadModel(m);
+    $("status").textContent = "Model ready · " + model.labels.length +
+      " services · " + (model.vocab.length / 1000).toFixed(1) + "k features · runs locally";
+    render();
+  })
+  .catch(e => { $("status").textContent = "Could not load the model: " + e.message; });
+</script>
+</body>
+</html>

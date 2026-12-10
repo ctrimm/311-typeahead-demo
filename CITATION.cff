@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this model or training recipe, please cite it as below."
+title: "311 Typeahead: a small open typeahead model for 311 services"
+type: software
+authors:
+  - family-names: "Trimm"
+    given-names: "Cory"
+version: "1.0.0"
+date-released: "2026-12-10"
+url: "https://github.com/ctrimm/311-typeahead-demo"
+repository-code: "https://github.com/ctrimm/311-typeahead-demo"
+license: "MIT"
+abstract: "Character n-gram TF-IDF + logistic regression typeahead for 311 service requests, with city masking and aspect-first suggestions. Trained on PII-redacted Bloomington and Louisville open 311 records; evaluated on a private holdout of 77,890 prefixes (Recall@1 0.3973 city-masked)."
+keywords:
+  - "311"
+  - "typeahead"
+  - "autocomplete"
+  - "civic tech"
+  - "open311"
