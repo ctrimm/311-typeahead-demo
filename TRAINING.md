@@ -1,5 +1,7 @@
 # Train 311 Typeahead on your own city's logs
 
+> **New here?** Start with the brief [TUTORIAL.md](TUTORIAL.md) (also as a [web page](https://ctrimm.github.io/311-typeahead-demo/tutorial.html)), or run the recipe in the [Colab notebook](https://colab.research.google.com/github/ctrimm/311-typeahead-demo/blob/main/notebooks/train-your-city.ipynb) (`notebooks/train-your-city.ipynb`).
+>
 > **Fastest path:** the demo page trains this exact recipe in your browser (`trainer.js`, dependency-free, also runs in Node) — drop a CSV, get a scored `model.json` and a one-line embed. This guide is the offline/full-control version of the same recipe.
 
 This is the exact recipe behind the demo model. It is intentionally simple: character n-gram TF-IDF + logistic regression, trained on prefix-augmented historical requests, with city masking at inference. A city with a few tens of thousands of historical requests and a service taxonomy can reproduce it in an afternoon on a laptop.

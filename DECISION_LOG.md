@@ -49,3 +49,9 @@ Status: shipped.
 Decision: `sample-city.csv` is generated in-repo (`tools/generate-sample-city.mjs`, seeded) from invented Exampleton services and templates; labeled synthetic in UI, README and generator.
 Evidence: P3 forbids publishing resident text; a try-it path still needs data. Synthetic scores are never presented as real-city performance.
 Status: shipped.
+
+## P9 — Colab notebook + tutorial on the live sites (2026-12-10)
+
+Decision: ship `notebooks/train-your-city.ipynb` (Colab-ready, runs top-to-bottom on the synthetic sample city, then on a city's own CSV), a brief `TUTORIAL.md`, and the same tutorial as `tutorial.html` on GitHub Pages and in the HF Space bundle, linked from the demo hero.
+Evidence: Cory asked for a notebook folks can use on Colab or similar, a brief tutorial, and the tutorial on the live sites. Notebook executed end-to-end locally on the synthetic sample (24 services, 3,600 descriptions): holdout R@1 0.6806 overall (0.1472 at 3-4 chars, 0.9722 at 13-20, 1.0000 full; synthetic template text, plumbing check not a performance claim), exported model.json 0.78 MB raw / 0.25 MB gzipped, parity check PASS (exported top-1 matches sklearn on all probe queries). No resident/holdout text in any new asset (P3).
+Status: shipped.

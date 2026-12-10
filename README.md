@@ -2,6 +2,10 @@
 
 **Try it:** https://ctrimm.github.io/311-typeahead-demo/ (also on Hugging Face Spaces: https://huggingface.co/spaces/ctrimm/311-typeahead-demo)
 
+**Tutorial:** [TUTORIAL.md](TUTORIAL.md) · [tutorial page](https://ctrimm.github.io/311-typeahead-demo/tutorial.html) — the three paths (browser trainer, Colab notebook, embed widget) step by step.
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ctrimm/311-typeahead-demo/blob/main/notebooks/train-your-city.ipynb) Train on your city's logs in a notebook: [notebooks/train-your-city.ipynb](notebooks/train-your-city.ipynb) — runs top to bottom on the synthetic sample city, then point it at your own CSV.
+
 Drop a CSV of your city's past 311 requests into the demo page and it **trains a service typeahead model on your data, entirely in your browser** — parsing, training, held-out evaluation and inference are all client-side. **Your data never leaves the page.** You get an honest score report (10% of unique descriptions held out before training), a downloadable `model.json`, and a one-line embed for your site. No file handy? There's a clearly-labeled synthetic sample city (invented services, template-generated descriptions) and an Open311 `services.json` paste mode.
 
 ## Embed it in your site (one line)

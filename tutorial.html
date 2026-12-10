@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial — get a 311 typeahead running for your city</title>
+<meta name="description" content="Three ways to train and embed a 311 service typeahead for your city: in your browser, in a Google Colab notebook, and as a one-line embeddable widget.">
+<style>
+  :root{--ink:#1a1a2e;--grey:#5b6472;--line:#d7dce3;--blue:#005ea8;--green:#007a33;--bg:#f7f8fa;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  main{max-width:820px;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+  h1{font-size:2.1rem;margin:0 0 .35rem;letter-spacing:-.02em;line-height:1.15}
+  .lede{color:var(--grey);margin:0 0 1.25rem;font-size:1.08rem}
+  nav{margin:0 0 1.75rem;font-weight:600}
+  nav a{color:var(--blue);margin-right:1.25rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.25rem;box-shadow:0 1px 3px rgba(16,24,40,.06);margin-bottom:1.5rem}
+  h2{font-size:1.25rem;margin:.1rem 0 .6rem}
+  h3{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--grey);margin:1.4rem 0 .6rem}
+  a{color:var(--blue)}
+  a:focus-visible{outline:4px solid #2491ff;outline-offset:2px}
+  table{border-collapse:collapse;margin:.6rem 0}
+  th,td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left;vertical-align:top}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:1rem;overflow:auto;font-size:.85rem;line-height:1.45}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+  ol,ul{padding-left:1.4rem}
+  li{margin:.35rem 0}
+  .privacy{font-weight:700;color:var(--green)}
+  .badge img{vertical-align:middle}
+  footer{margin-top:2rem;color:var(--grey);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="index.html">&larr; Back to the live demo</a><a href="https://github.com/ctrimm/311-typeahead-demo/blob/main/TUTORIAL.md">This tutorial on GitHub</a><a href="https://github.com/ctrimm/311-typeahead-demo/blob/main/TRAINING.md">Full training recipe</a></nav>
+  <h1>Get a 311 typeahead running for your city</h1>
+  <p class="lede">A resident types a partial request — “trash not pick”, “street light ou” — and your
+  site suggests the correct official service types before they finish typing. Three ways to get
+  there, fastest first. All three use the same recipe and produce the same <code>model.json</code>.</p>
+
+  <section class="card">
+    <h2>The three paths</h2>
+    <table>
+      <thead><tr><th>Path</th><th>Time</th><th>You need</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td>1. Browser trainer</td><td>~5 min</td><td>A CSV export of past requests</td><td>First look, no installs, data never leaves the page</td></tr>
+        <tr><td>2. Colab notebook</td><td>~15 min</td><td>A Google account, or any Jupyter</td><td>Inspecting every step, bigger files, reproducible runs</td></tr>
+        <tr><td>3. Embed widget</td><td>~10 min</td><td>A trained <code>model.json</code> + a web page</td><td>Shipping it on your 311 site</td></tr>
+      </tbody>
+    </table>
+    <p>Most cities should do 1 to see their own scores, 2 if they want to adapt the recipe, then 3 to pilot.</p>
+  </section>
+
+  <section class="card">
+    <h2>Path 1: train in your browser</h2>
+    <ol>
+      <li>Export past 311 requests to CSV — one row per request, with the official service/category it was filed under and the description text. Redact personal data first.</li>
+      <li>Open the <a href="index.html">live demo</a> and drop the CSV onto the page (or paste your Open311 <code>services.json</code>, or click the synthetic sample city to see the flow first). Column names are auto-detected. <span class="privacy">Your data never leaves the page:</span> parsing, training, evaluation and inference are all client-side.</li>
+      <li>Read the score report: 10% of unique descriptions were held out before training, and the exported model is scored on their typed prefixes, per prefix-length bucket.</li>
+      <li>Type against your own services, download <code>model.json</code>, and copy the embed snippet (Path 3).</li>
+    </ol>
+    <p>Stated caps keep a large export trainable in a tab: at most 30,000 descriptions sampled,
+    2,000 per service, 180,000 training prefixes. Bigger export, or want the caps lifted? Use the notebook.</p>
+  </section>
+
+  <section class="card">
+    <h2>Path 2: the Colab notebook</h2>
+    <p class="badge"><a href="https://colab.research.google.com/github/ctrimm/311-typeahead-demo/blob/main/notebooks/train-your-city.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the train-your-city notebook in Google Colab"></a></p>
+    <ol>
+      <li>Click the badge. The notebook runs top to bottom with no edits — Runtime, then Run all. Unchanged, it trains on the synthetic sample city (“Exampleton”, 24 invented services, 3,600 template-generated descriptions) so you can verify the plumbing and see every output.</li>
+      <li>To train on your city, uncomment the upload cell and pick your CSV (it stays inside your Colab runtime), or set <code>CSV_PATH</code>. It also runs unchanged in JupyterLab or a local Jupyter.</li>
+      <li>Walk the cells: load and auto-detect columns; clean; split 90/10 by unique description so staff templates cannot leak; prefix augmentation plus ~20% typo corruption; train; evaluate per bucket; prune and export <code>model.json</code>; probe queries; and a parity check that must pass before you ship.</li>
+      <li>Download <code>model.json</code> from the last cell, then embed it (Path 3).</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Path 3: embed the widget</h2>
+    <p>Host your <code>model.json</code> anywhere static, then paste two lines where the search box goes:</p>
+    <pre>&lt;script type="module" src="https://ctrimm.github.io/311-typeahead-demo/widget.js"&gt;&lt;/script&gt;
+&lt;city311-typeahead model="https://YOUR-CITY.example/model.json" city="your-city"&gt;&lt;/city311-typeahead&gt;</pre>
+    <p><code>&lt;city311-typeahead&gt;</code> is a dependency-free web component: accessible combobox
+    (arrow keys, Enter, Escape, ARIA), USWDS-inspired styling, shadow-DOM isolated. It fires a
+    <code>city311-select</code> event with the chosen service — wire that to your intake form.
+    Inference runs on the resident's device; no keystroke is sent anywhere. Show topic suggestions
+    while the text is under about 13 characters and exact services after that.</p>
+  </section>
+
+  <section class="card">
+    <h2>What your CSV should look like</h2>
+    <p>One row per historical request. Recognized names include
+    <code>service_name</code>/<code>service</code>/<code>category</code>/<code>sr_type</code> for the label and
+    <code>description</code>/<code>text</code>/<code>details</code> for the free text, plus an optional
+    <code>city</code> column.</p>
+    <pre>service_name,description
+Missed Trash Pickup,"Trash not picked up on our street again this week"
+Pothole Repair,"Big pothole near the corner, getting worse"</pre>
+    <ul>
+      <li><strong>Volume:</strong> a few hundred descriptions per service is a workable floor; thousands is better.</li>
+      <li><strong>Labels match reality:</strong> official service names residents will actually pick — your Open311 <code>GET /services</code> list is canonical.</li>
+      <li><strong>Resident words beat staff words:</strong> staff-templated text works, but scores will flatter you.</li>
+      <li><strong>Drop dead ends:</strong> generic buckets (“Other”, internal routing queues) teach the model to suggest a dead end.</li>
+      <li><strong>Redact first, always:</strong> names, addresses, phone numbers and plates live in descriptions. Never publish raw resident text.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Reading the evaluation</h2>
+    <p>Both trainers hold out 10% of unique descriptions before training, then score the exported
+    model on typed prefixes of the held-out text. Recall@1 is how often the correct service is
+    suggested first.</p>
+    <ul>
+      <li><strong>Read per bucket, not pooled.</strong> At 3–4 characters even a perfect model caps out near 30% Recall@1. Expect roughly 0.24 at 3–4 chars rising to 0.5+ past 21 chars on real data — suggest topics early, exact services as they type.</li>
+      <li><strong>Synthetic sample scores are template-easy.</strong> Judge the method on your own holdout.</li>
+      <li><strong>Beat the dumb baseline.</strong> If the model does not beat a trie/popularity dropdown in every bucket, ship the trie.</li>
+      <li><strong>Keep the holdout private</strong> and untouched until final evaluation.</li>
+    </ul>
+    <h3>Caveats</h3>
+    <p>Test prefixes are synthetic truncations of held-out descriptions, not real keystroke logs.
+    Many reference descriptions are staff-written, which inflates scores. The pretrained demo covers
+    two cities, English only, and assumes the resident's city is known at inference. None of this
+    blocks a pilot; all of it belongs in the pilot report.</p>
+  </section>
+
+  <footer>
+    <p><a href="index.html">&larr; Back to the live demo</a> ·
+    Model: <a href="https://huggingface.co/ctrimm/311-typeahead">huggingface.co/ctrimm/311-typeahead</a> ·
+    Code &amp; docs: <a href="https://github.com/ctrimm/311-typeahead-demo">github.com/ctrimm/311-typeahead-demo</a> ·
+    MIT code / CC BY 4.0 model — please cite, see CITATION.cff.</p>
+  </footer>
+</main>
+</body>
+</html>
