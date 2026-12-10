@@ -2,7 +2,7 @@
 
 A small, open typeahead model for 311 services online: a resident types a partial request — "trash not pick", "street light ou" — and the system suggests the correct official service request types before they finish typing.
 
-**Try it:** https://ctrimm.github.io/311-typeahead-demo/ (also on Hugging Face Spaces: https://huggingface.co/spaces/CDT5058/311-typeahead-demo)
+**Try it:** https://ctrimm.github.io/311-typeahead-demo/ (also on Hugging Face Spaces: https://huggingface.co/spaces/ctrimm/311-typeahead-demo)
 
 The demo runs **entirely in the browser**. The model (`model.json`, 2.73 MB, ~0.91 MB gzipped) loads once; every keystroke is scored locally by `typeahead.js`. No keystroke leaves the device.
 
@@ -46,7 +46,7 @@ Per city (overall R@1): Bloomington 0.4274, Louisville 0.3794. Topic (aspect) Re
 
 ## Use it in your city
 
-- Model weights + model card: https://huggingface.co/CDT5058/311-typeahead
+- Model weights + model card: https://huggingface.co/ctrimm/311-typeahead
 - Train the same model on your own 311 logs: [TRAINING.md](TRAINING.md)
 - Embed the demo: `index.html` + `model.json` + `typeahead.js` are the whole thing — any static host works.
 
