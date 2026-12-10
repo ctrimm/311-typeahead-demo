@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Widget embed test</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:2rem auto">
+<h1>Bare-page widget test</h1>
+<p>This page contains only the one-line embed, exactly as a city site would paste it.</p>
+<script type="module" src="./widget.js"></script>
+<city311-typeahead model="./model.json" city="louisville" label="What do you need help with?"></city311-typeahead>
+<p id="picked" role="status"></p>
+<script>
+  document.querySelector("city311-typeahead").addEventListener("city311-select", e => {
+    document.getElementById("picked").textContent = "Selected: " + e.detail.service;
+  });
+</script>
+</body></html>

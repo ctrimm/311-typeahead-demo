@@ -1,10 +1,25 @@
-# 311 Typeahead — public demo
-
-A small, open typeahead model for 311 services online: a resident types a partial request — "trash not pick", "street light ou" — and the system suggests the correct official service request types before they finish typing.
+# 311 Typeahead — train it on your city, in your browser
 
 **Try it:** https://ctrimm.github.io/311-typeahead-demo/ (also on Hugging Face Spaces: https://huggingface.co/spaces/ctrimm/311-typeahead-demo)
 
-The demo runs **entirely in the browser**. The model (`model.json`, 2.73 MB, ~0.91 MB gzipped) loads once; every keystroke is scored locally by `typeahead.js`. No keystroke leaves the device.
+Drop a CSV of your city's past 311 requests into the demo page and it **trains a service typeahead model on your data, entirely in your browser** — parsing, training, held-out evaluation and inference are all client-side. **Your data never leaves the page.** You get an honest score report (10% of unique descriptions held out before training), a downloadable `model.json`, and a one-line embed for your site. No file handy? There's a clearly-labeled synthetic sample city (invented services, template-generated descriptions) and an Open311 `services.json` paste mode.
+
+## Embed it in your site (one line)
+
+```html
+<script type="module" src="https://ctrimm.github.io/311-typeahead-demo/widget.js"></script>
+<city311-typeahead model="https://YOUR-CITY.example/model.json" city="your-city"></city311-typeahead>
+```
+
+`<city311-typeahead>` is a dependency-free web component: accessible combobox (arrow keys, Enter, Escape, `aria-expanded`/`aria-activedescendant`), USWDS-inspired styling, shadow-DOM isolated, and it fires a `city311-select` event with `{service, city, aspect, prob}` when a resident picks a suggestion. Host your trained `model.json` anywhere static. Inference runs on the resident's device; no keystroke is sent anywhere. A bare-page test lives at `widget-test.html`.
+
+## Bring your own city
+
+- **CSV mode:** a service/category column + a description/text column (names auto-detected; quoted fields handled). Redact personal data first — nothing is uploaded, but good hygiene travels.
+- **Open311 mode:** paste `services.json`; training uses service names, descriptions and keywords only. Weaker than real logs, and the report says so.
+- **Recipe:** split by unique description 90/10, prefix augmentation across length buckets, canonical service-name prefixes, ~20% typo corruption, char_wb TF-IDF (3–5 grams, min_df 2, sublinear, L2), SGD log-loss 3 epochs, prune to top-2,000 features per service, export in the same `model.json` format the pretrained model uses. Stated caps keep a large export trainable in a tab: at most 30,000 descriptions sampled, 2,000 per service, 180,000 training prefixes. The full offline recipe is in [TRAINING.md](TRAINING.md); the in-browser trainer is `trainer.js` and runs in Node too (`node tools/verify-trainer.mjs`).
+
+A small, open typeahead model for 311 services online: a resident types a partial request — "trash not pick", "street light ou" — and the system suggests the correct official service request types before they finish typing. The pretrained demo model (`model.json`, 2.73 MB, ~0.91 MB gzipped) loads once; every keystroke is scored locally by `typeahead.js`.
 
 ## What the model is
 
@@ -46,9 +61,10 @@ Per city (overall R@1): Bloomington 0.4274, Louisville 0.3794. Topic (aspect) Re
 
 ## Use it in your city
 
+- Fastest path: train in your browser on the demo page, download `model.json`, paste the one-line embed above.
 - Model weights + model card: https://huggingface.co/ctrimm/311-typeahead
-- Train the same model on your own 311 logs: [TRAINING.md](TRAINING.md)
-- Embed the demo: `index.html` + `model.json` + `typeahead.js` are the whole thing — any static host works.
+- Train offline on your own 311 logs: [TRAINING.md](TRAINING.md)
+- Self-host everything: `index.html` + `model.json` + `typeahead.js` + `trainer.js` + `widget.js` + `sample-city.csv` — any static host works.
 
 ## License and citation
 

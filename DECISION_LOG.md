@@ -31,3 +31,21 @@ Status: shipped.
 Decision: the demo shows topic (aspect) chips while input is under 13 characters, alongside service suggestions.
 Evidence: experiment (k): aspect Recall@1 at 3–4 chars 0.369 vs service 0.188 (+18.1 points); exported model aspect R@1 at 3–4 chars 0.4030. Short prefixes cannot reliably identify exact services (identifiability ceiling ~0.30 at 3–4 chars).
 Status: shipped.
+
+## P6 — Bring-your-own-city training in the browser (2026-12-10)
+
+Decision: the demo's hero is in-browser training (`trainer.js`): CSV drop / Open311 paste / synthetic sample city, chunked async with progress, honest 90/10 unique-description holdout report, downloadable model.json in the identical export format.
+Evidence: the pretrained two-city demo alone gave a visiting city nothing to adopt. Node verification on the synthetic sample (24 invented services, 3,600 template descriptions): holdout R@1 0.629 overall (0.147 at 3–4 chars, 0.897 at 13–20), 8/8 probe queries correct, model 767 KB. Caps (30k descriptions, 2k/service, 180k prefixes) keep large exports trainable in a tab; caps are stated in the UI and report.
+Status: shipped.
+
+## P7 — One-line embeddable widget (2026-12-10)
+
+Decision: ship `<city311-typeahead>` (`widget.js`, shadow DOM, accessible combobox, `city311-select` event) as the adoption path; the demo's own pretrained section uses the same widget.
+Evidence: adoption cost drops from "a project" to pasting two lines and hosting one static file; inference stays on the resident's device. Verified keyboard-only (type, ArrowDown/Up, Enter) on a bare test page in headless Chrome.
+Status: shipped.
+
+## P8 — Synthetic sample city, labeled everywhere (2026-12-10)
+
+Decision: `sample-city.csv` is generated in-repo (`tools/generate-sample-city.mjs`, seeded) from invented Exampleton services and templates; labeled synthetic in UI, README and generator.
+Evidence: P3 forbids publishing resident text; a try-it path still needs data. Synthetic scores are never presented as real-city performance.
+Status: shipped.

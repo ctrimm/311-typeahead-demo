@@ -1,5 +1,7 @@
 # Train 311 Typeahead on your own city's logs
 
+> **Fastest path:** the demo page trains this exact recipe in your browser (`trainer.js`, dependency-free, also runs in Node) — drop a CSV, get a scored `model.json` and a one-line embed. This guide is the offline/full-control version of the same recipe.
+
 This is the exact recipe behind the demo model. It is intentionally simple: character n-gram TF-IDF + logistic regression, trained on prefix-augmented historical requests, with city masking at inference. A city with a few tens of thousands of historical requests and a service taxonomy can reproduce it in an afternoon on a laptop.
 
 ## 1. Data you need
