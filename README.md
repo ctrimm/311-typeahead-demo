@@ -77,3 +77,5 @@ Code is MIT ([LICENSE](LICENSE)). Model weights and documentation are CC BY 4.0 
 ## Provenance
 
 Built from the CivicTRACE audit of public 311 data (Bloomington uReport, PDDL/public domain; Louisville Metro311 open data), with all resident free text PII-redacted before training. Research decisions, including the pruning and licensing calls, are logged in [DECISION_LOG.md](DECISION_LOG.md).
+
+Full project page: https://corytrimm.com/311-typeahead/

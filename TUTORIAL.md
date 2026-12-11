@@ -77,3 +77,5 @@ Test prefixes are synthetic truncations of held-out descriptions, not real keyst
 ## License and citation
 
 Code is MIT; model weights and documentation are CC BY 4.0. Use them freely — just cite/reference this work (see `CITATION.cff`). Model card: https://huggingface.co/ctrimm/311-typeahead. Full recipe: [TRAINING.md](TRAINING.md).
+
+Full project page: https://corytrimm.com/311-typeahead/

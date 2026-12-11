@@ -115,6 +115,15 @@
     </div>
   </section>
 
+
+  <section class="card" aria-labelledby="aa-h">
+    <h2 id="aa-h">Agent assist: the same router on a live call</h2>
+    <p class="status" style="margin-top:0">Most 311 contact is a phone call. Here the resident's words
+    stream in and the model categorizes in real time; the categorization surfaces the pertinent
+    information an agent needs. Simulated call, invented resident, mock agency guidance.</p>
+    <div id="agent-assist"></div>
+  </section>
+
   <footer>
     <p><strong>How to read the scores:</strong> the pretrained model put the correct service first
     39.7% of the time (top 5: 63.1%) on a private held-out set of 77,890 typed prefixes — synthetic
@@ -125,7 +134,8 @@
     <p>Training caps (stated, not hidden): at most 30,000 descriptions and 2,000 per service are
     sampled for training so a large export still finishes in a browser tab; the full offline recipe
     is in <a href="TRAINING.md">TRAINING.md</a>.</p>
-    <p>Model: <a href="https://huggingface.co/ctrimm/311-typeahead">huggingface.co/ctrimm/311-typeahead</a> ·
+    <p>Full project page: <a href="https://corytrimm.com/311-typeahead/">corytrimm.com/311-typeahead</a> ·
+    Model: <a href="https://huggingface.co/ctrimm/311-typeahead">huggingface.co/ctrimm/311-typeahead</a> ·
     Code &amp; docs: <a href="https://github.com/ctrimm/311-typeahead-demo">github.com/ctrimm/311-typeahead-demo</a> ·
     MIT code / CC BY 4.0 model — please cite, see CITATION.cff.</p>
   </footer>
@@ -135,6 +145,8 @@
 import "./widget.js";
 import { parseCSV, parseOpen311, trainModel } from "./trainer.js";
 import { loadModel, predictAspects } from "./typeahead.js";
+import { mountAgentAssist } from "./agent-assist.js";
+mountAgentAssist(document.getElementById("agent-assist"), { modelUrl: "model.json", city: "louisville" });
 
 const $ = id => document.getElementById(id);
 const EMBED = `<script type="module" src="https://ctrimm.github.io/311-typeahead-demo/widget.js"><\/script>
